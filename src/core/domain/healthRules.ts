@@ -1,4 +1,5 @@
 import { normalizeDigits } from './numbers';
+import { anyMatch } from './searchKey';
 import { collect, optDate, optId, optText, pickEnum, reqDate, reqId, reqText } from './fields';
 import type { Validation } from './householdRules';
 import { parseTimes } from './schedule';
@@ -213,11 +214,7 @@ export function matchesDoc(
   d: { title: string; facility?: string; notes?: string; tags?: string },
   rawQuery: string,
 ): boolean {
-  const q = normalizeDigits(rawQuery).trim().toLowerCase();
-  if (q === '') return true;
-  return [d.title, d.facility, d.notes, d.tags]
-    .filter((v): v is string => typeof v === 'string')
-    .some((v) => normalizeDigits(v).toLowerCase().includes(q));
+  return anyMatch([d.title, d.facility, d.notes, d.tags], rawQuery);
 }
 
 // ===== المواعيد =====

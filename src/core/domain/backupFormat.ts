@@ -21,6 +21,8 @@ export const BACKUP_TABLES = [
   'appointments',
   'careTasks',
   'shoppingItems',
+  'catalog',
+  'pickLists',
 ] as const;
 export type BackupTableName = (typeof BACKUP_TABLES)[number];
 
@@ -41,6 +43,8 @@ export const BACKUP_TABLE_LABELS: Record<BackupTableName, string> = {
   appointments: 'المواعيد',
   careTasks: 'المهام',
   shoppingItems: 'المشتريات',
+  catalog: 'دليل الأدوية',
+  pickLists: 'خيارات القوائم',
 };
 
 export type BackupRecord = Record<string, unknown> & { id: string };

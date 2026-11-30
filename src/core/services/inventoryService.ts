@@ -28,6 +28,7 @@ import {
   TxRejectedError,
 } from '../repositories/inventoryRepository';
 import { saveFiles, removeAttachment } from './attachmentService';
+import { rememberInCatalog } from './catalogService';
 import { nameMap, requireHousehold } from './common';
 
 export { toUserMessage } from './familyService';
@@ -44,6 +45,8 @@ export interface ItemRow {
   barcode?: string;
   scientificName?: string;
   activeIngredient?: string;
+  manufacturer?: string;
+  profileId?: string;
   profileName?: string;
   photoId?: string;
   qtyText: string;
@@ -51,6 +54,8 @@ export interface ItemRow {
   lowStock: boolean;
   nearestExpiryText?: string;
   batchCount: number;
+  /** آخر مرة اتضافت كمية (UTC ISO) — للنواقص في المشتريات */
+  lastStockInAt?: string;
 }
 
 export interface CabinetData {
@@ -95,6 +100,7 @@ export interface ItemDetail {
   activeIngredient?: string;
   strength?: string;
   dosageForm?: string;
+  manufacturer?: string;
   baseUnit: string;
   unitsPerPack: number;
   barcode?: string;
@@ -122,6 +128,8 @@ export async function loadCabinet(now: Date = new Date()): Promise<CabinetData |
   ]);
   const balances = balanceByBatch(txs);
   const names = nameMap(profiles);
+  const lastIn = new Map<string, string>();
+  for (const t of txs) if (t.qtyBaseUnits > 0 && t.at > (lastIn.get(t.itemId) ?? '')) lastIn.set(t.itemId, t.at);
 
   const rows: ItemRow[] = items.map((item) => {
     const itemBatches = batches.filter((b) => b.itemId === item.id);
@@ -137,6 +145,8 @@ export async function loadCabinet(now: Date = new Date()): Promise<CabinetData |
       barcode: item.barcode,
       scientificName: item.scientificName,
       activeIngredient: item.activeIngredient,
+      manufacturer: item.manufacturer,
+      profileId: item.profileId,
       profileName: item.profileId ? names.get(item.profileId) : undefined,
       photoId: item.photoIds?.[0],
       qtyText: formatQuantity(summary.totalQty, item.unitsPerPack, item.baseUnit),
@@ -148,6 +158,7 @@ export async function loadCabinet(now: Date = new Date()): Promise<CabinetData |
           ? formatExpiry(summary.nearestExpiry, nearest.expiryPrecision)
           : undefined,
       batchCount: itemBatches.length,
+      lastStockInAt: lastIn.get(item.id),
     };
   });
   rows.sort((a, b) => a.tradeName.localeCompare(b.tradeName, 'ar'));
@@ -225,6 +236,7 @@ export async function loadItemDetail(
     activeIngredient: item.activeIngredient,
     strength: item.strength,
     dosageForm: item.dosageForm,
+    manufacturer: item.manufacturer,
     baseUnit: item.baseUnit,
     unitsPerPack: item.unitsPerPack,
     barcode: item.barcode,
@@ -249,6 +261,7 @@ export async function loadItemInput(itemId: string): Promise<ItemInput | null> {
     activeIngredient: item.activeIngredient ?? '',
     strength: item.strength ?? '',
     dosageForm: item.dosageForm ?? '',
+    manufacturer: item.manufacturer ?? '',
     baseUnit: item.baseUnit,
     unitsPerPack: String(item.unitsPerPack),
     barcode: item.barcode ?? '',
@@ -288,11 +301,14 @@ export async function createItem(
     batch = checked.value;
   }
 
+  let id: string;
   try {
-    return await inventoryRepository.createItem(household.id, item.value, batch);
+    id = await inventoryRepository.createItem(household.id, item.value, batch);
   } catch (e) {
     return mapRepoError(e);
   }
+  await rememberInCatalog(household.id, item.value);
+  return id;
 }
 
 export async function updateItem(itemId: string, itemInput: ItemInput): Promise<void> {
@@ -303,6 +319,8 @@ export async function updateItem(itemId: string, itemInput: ItemInput): Promise<
   } catch (e) {
     mapRepoError(e);
   }
+  const h = await familyRepository.getHousehold();
+  if (h) await rememberInCatalog(h.id, item.value);
 }
 
 export async function addBatch(

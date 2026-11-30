@@ -2,6 +2,7 @@ import { parseExpiry, parsePastOrTodayDate, type ExpiryPrecision } from './dates
 import type { Validation } from './householdRules';
 import type { PackState } from './inventoryTypes';
 import { normalizeDigits, parseCount } from './numbers';
+import { anyMatch } from './searchKey';
 
 export interface ItemInput {
   tradeName: string;
@@ -9,6 +10,8 @@ export interface ItemInput {
   activeIngredient: string;
   strength: string;
   dosageForm: string;
+  /** الشركة المصنّعة (اختياري) */
+  manufacturer: string;
   baseUnit: string;
   unitsPerPack: string;
   barcode: string;
@@ -25,6 +28,7 @@ export const EMPTY_ITEM_INPUT: ItemInput = {
   activeIngredient: '',
   strength: '',
   dosageForm: '',
+  manufacturer: '',
   baseUnit: 'قرص',
   unitsPerPack: '1',
   barcode: '',
@@ -39,6 +43,7 @@ export interface ItemData {
   activeIngredient?: string;
   strength?: string;
   dosageForm?: string;
+  manufacturer?: string;
   baseUnit: string;
   unitsPerPack: number;
   barcode?: string;
@@ -128,6 +133,8 @@ export function validateItem(input: ItemInput): Validation<ItemData> {
   if (!strength.ok) return strength;
   const dosageForm = optionalText(input.dosageForm, 40, 'الشكل الدوائي');
   if (!dosageForm.ok) return dosageForm;
+  const manufacturer = optionalText(input.manufacturer ?? '', 80, 'اسم الشركة');
+  if (!manufacturer.ok) return manufacturer;
   const notes = optionalText(input.notes, 500, 'الملاحظات');
   if (!notes.ok) return notes;
   const barcode = validateBarcode(input.barcode);
@@ -148,6 +155,7 @@ export function validateItem(input: ItemInput): Validation<ItemData> {
   if (activeIngredient.value) data.activeIngredient = activeIngredient.value;
   if (strength.value) data.strength = strength.value;
   if (dosageForm.value) data.dosageForm = dosageForm.value;
+  if (manufacturer.value) data.manufacturer = manufacturer.value;
   if (barcode.value) data.barcode = barcode.value;
   if (notes.value) data.notes = notes.value;
   return { ok: true, value: data };
@@ -201,14 +209,11 @@ export interface SearchableItem {
   tradeName: string;
   scientificName?: string;
   activeIngredient?: string;
+  manufacturer?: string;
   barcode?: string;
 }
 
-/** بحث بسيط: يطابق الاسم التجاري أو العلمي أو المادة الفعالة أو الباركود. */
+/** البحث: الاسم التجاري أو العلمي أو المادة الفعالة أو الشركة أو الباركود (بمفتاح البحث الموحّد). */
 export function matchesQuery(item: SearchableItem, rawQuery: string): boolean {
-  const q = normalizeDigits(rawQuery).trim().toLowerCase();
-  if (q === '') return true;
-  return [item.tradeName, item.scientificName, item.activeIngredient, item.barcode]
-    .filter((v): v is string => typeof v === 'string')
-    .some((v) => v.toLowerCase().includes(q));
+  return anyMatch([item.tradeName, item.scientificName, item.activeIngredient, item.manufacturer, item.barcode], rawQuery);
 }

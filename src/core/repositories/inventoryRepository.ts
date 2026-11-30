@@ -117,6 +117,7 @@ export const inventoryRepository = {
         activeIngredient: item.activeIngredient,
         strength: item.strength,
         dosageForm: item.dosageForm,
+        manufacturer: item.manufacturer,
         baseUnit: item.baseUnit,
         unitsPerPack: item.unitsPerPack,
         barcode: item.barcode,
@@ -225,6 +226,15 @@ export const inventoryRepository = {
 
   getBatch(batchId: string): Promise<BatchRecord | undefined> {
     return db.batches.get(batchId);
+  },
+
+  /** أي دواء (حتى المؤرشف) بنفس الباركود — احتياطي لدليل الأدوية للأدوية المتسجلة قبل 0.6.0. */
+  findAnyByBarcode(householdId: string, barcode: string): Promise<InventoryItemRecord | undefined> {
+    return db.inventoryItems
+      .where('barcode')
+      .equals(barcode)
+      .filter((i) => i.householdId === householdId)
+      .first();
   },
 
   listItems(householdId: string): Promise<InventoryItemRecord[]> {
