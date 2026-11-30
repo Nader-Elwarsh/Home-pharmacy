@@ -24,7 +24,6 @@ export function ReportPage() {
   const scope = { profileId: profileId || undefined, openedOnly, expiringOnly, includeExpired };
   const rows = useMemo(
     () => (state.status === 'ready' ? filterReportRows(state.data.data.rows, scope) : []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [state, profileId, openedOnly, expiringOnly, includeExpired],
   );
 
@@ -65,7 +64,7 @@ export function ReportPage() {
               ['إظهار الملاحظات', includeNotes, setIncludeNotes],
             ] as const).map(([label, val, setter]) => (
               <label key={label} className="check">
-                <input type="checkbox" checked={val} onChange={(e) => setter(e.target.checked)} />
+                <input type="checkbox" checked={val} onChange={(e) => setter(e.currentTarget.checked)} />
                 {label}
               </label>
             ))}

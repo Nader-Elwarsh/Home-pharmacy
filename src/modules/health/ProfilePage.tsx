@@ -249,7 +249,7 @@ function RxTab({ profileId }: { profileId: string }) {
                   <select
                     aria-label="حالة الصرف"
                     value={i.dispenseStatus}
-                    onChange={async (e) => { await setDispenseStatus(i.id, e.target.value as DispenseStatus); reload(); }}
+                    onChange={async (e) => { await setDispenseStatus(i.id, e.currentTarget.value as DispenseStatus); reload(); }}
                   >
                     {DISPENSE_STATUSES.map((s) => <option key={s} value={s}>{DISPENSE_LABELS[s]}</option>)}
                   </select>

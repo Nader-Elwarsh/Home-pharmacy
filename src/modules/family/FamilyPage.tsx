@@ -45,7 +45,7 @@ function CreateHousehold({ onDone }: { onDone: () => void }) {
       <form onSubmit={onSubmit} className="form">
         <label>
           اسم المنزل
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+          <input value={name} onChange={(e) => setName(e.currentTarget.value)} maxLength={80} />
         </label>
         <Button type="submit" disabled={busy}>
           {busy ? 'جارٍ الإنشاء…' : 'إنشاء المنزل'}
@@ -82,11 +82,11 @@ function AddProfileForm({ onDone }: { onDone: () => void }) {
     <form onSubmit={onSubmit} className="form">
       <label>
         الاسم
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+        <input value={name} onChange={(e) => setName(e.currentTarget.value)} maxLength={80} />
       </label>
       <label>
         تاريخ الميلاد (اختياري)
-        <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
+        <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.currentTarget.value)} />
       </label>
       <Button type="submit" disabled={busy}>
         {busy ? 'جارٍ الإضافة…' : 'إضافة فرد'}

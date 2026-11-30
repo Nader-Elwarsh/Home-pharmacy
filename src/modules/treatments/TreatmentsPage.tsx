@@ -149,7 +149,7 @@ export function TreatmentsPage() {
                 </li>
               ))}
             </ul>
-            <select aria-label="حالة العلاج" value={t.status} onChange={async (e) => { await setTreatmentStatus(t.id, e.target.value as TreatmentStatus); reloadAll(); }}>
+            <select aria-label="حالة العلاج" value={t.status} onChange={async (e) => { await setTreatmentStatus(t.id, e.currentTarget.value as TreatmentStatus); reloadAll(); }}>
               {TREATMENT_STATUSES.map((s) => <option key={s} value={s}>{TREATMENT_LABELS[s]}</option>)}
             </select>{' '}
             <button type="button" className="btn-link" onClick={async () => { if (window.confirm('حذف العلاج؟ سجل الجرعات يبقى محفوظًا.')) { await archiveTreatment(t.id); reloadAll(); } }}>حذف</button>

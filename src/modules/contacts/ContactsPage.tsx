@@ -30,7 +30,7 @@ export function ContactsPage() {
         <TextField label="رابط الموقع على الخريطة" value={f.mapUrl} onChange={set('mapUrl')} inputMode="url" />
         {f.kind === 'pharmacy' && (
           <label className="check">
-            <input type="checkbox" checked={f.delivery} onChange={(e) => setF({ ...f, delivery: e.target.checked })} />
+            <input type="checkbox" checked={f.delivery} onChange={(e) => setF({ ...f, delivery: e.currentTarget.checked })} />
             توصيل للمنازل
           </label>
         )}

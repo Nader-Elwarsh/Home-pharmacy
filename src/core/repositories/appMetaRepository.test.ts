@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../database/db';
 import { appMetaRepository } from './appMetaRepository';
+import { nowIso } from './records';
 
 beforeEach(async () => {
   await db.open();
@@ -38,5 +39,13 @@ describe('appMetaRepository', () => {
     await appMetaRepository.set('d', '1');
     await appMetaRepository.remove('d');
     expect(await appMetaRepository.get('d')).toBeUndefined();
+  });
+});
+
+describe('nowIso', () => {
+  it('لا يكرر نفس الوقت حتى في نفس الملّي ثانية', () => {
+    const xs = Array.from({ length: 50 }, () => nowIso());
+    expect(new Set(xs).size).toBe(50);
+    expect([...xs].sort()).toEqual(xs);
   });
 });

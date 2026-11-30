@@ -27,7 +27,6 @@ export function useLoader<T>(load: () => Promise<T | null>, deps: ReadonlyArray<
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tick, ...deps]);
 
   const reload = useCallback(() => setTick((t) => t + 1), []);

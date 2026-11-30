@@ -36,8 +36,8 @@ export function FilePicker({ files, onChange, accept = 'image/jpeg,image/png,ima
           </Button>
         )}
       </div>
-      <input ref={fileRef} type="file" accept={accept} multiple={multiple} hidden onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
-      <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+      <input ref={fileRef} type="file" accept={accept} multiple={multiple} hidden onChange={(e) => { add(e.currentTarget.files); e.currentTarget.value = ''; }} />
+      <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { add(e.currentTarget.files); e.currentTarget.value = ''; }} />
       {files.length > 0 && (
         <ul className="plain-list">
           {files.map((f, i) => (

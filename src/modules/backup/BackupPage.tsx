@@ -61,7 +61,7 @@ export function BackupPage() {
       <section className="card">
         <h2>استعادة نسخة</h2>
         <p className="muted">الاستعادة تضيف الناقص فقط ولا تحذف ولا تستبدل أي بيانات موجودة.</p>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { void onPick(e.target.files?.[0]); e.target.value = ''; }} />
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { void onPick(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
         <Button variant="secondary" disabled={busy} onClick={() => fileRef.current?.click()}>اختيار ملف النسخة</Button>
         {preview && (
           <div>

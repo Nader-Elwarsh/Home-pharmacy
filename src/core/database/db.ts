@@ -171,6 +171,8 @@ export interface PrescriptionItemRecord extends BaseRecord {
   instructions?: string;
   duration?: string;
   dispenseStatus: DispenseStatus;
+  /** ترتيب السطر داخل الروشتة كما كتبه المستخدم */
+  position?: number;
 }
 
 export interface TreatmentRecord extends BaseRecord {

@@ -1,8 +1,11 @@
 import type { Table, UpdateSpec } from 'dexie';
 import { SCHEMA_VERSION, type BaseRecord } from '../database/db';
 
+let lastMs = 0;
+/** وقت متزايد دائمًا: سجلان في نفس الملّي ثانية لا يأخذان نفس الوقت، فيبقى الترتيب بترتيب الإضافة. */
 export function nowIso(): string {
-  return new Date().toISOString();
+  lastMs = Math.max(Date.now(), lastMs + 1);
+  return new Date(lastMs).toISOString();
 }
 
 export function makeRecord<T extends BaseRecord>(

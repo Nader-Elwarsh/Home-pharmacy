@@ -109,7 +109,7 @@ export function AppointmentsPage() {
             {tasks.state.data.map((t) => (
               <li key={t.id}>
                 <label className="check">
-                  <input type="checkbox" checked={t.done} onChange={async (e) => { await setTaskDone(t.id, e.target.checked); tasks.reload(); }} />
+                  <input type="checkbox" checked={t.done} onChange={async (e) => { await setTaskDone(t.id, e.currentTarget.checked); tasks.reload(); }} />
                   <span style={t.done ? { textDecoration: 'line-through' } : undefined}>{t.title}</span>
                 </label>
                 <span className="muted">{t.profileName && ` ${t.profileName}`}{t.dueDate && ` — حتى ${t.dueDate}`}</span>{' '}
@@ -147,7 +147,7 @@ export function ShoppingPage() {
             {list.state.data.map((s) => (
               <li key={s.id}>
                 <label className="check">
-                  <input type="checkbox" checked={s.bought} onChange={async (e) => { await setShoppingBought(s.id, e.target.checked); list.reload(); }} />
+                  <input type="checkbox" checked={s.bought} onChange={async (e) => { await setShoppingBought(s.id, e.currentTarget.checked); list.reload(); }} />
                   <span style={s.bought ? { textDecoration: 'line-through' } : undefined}>{s.name}{s.qty && ` × ${s.qty}`}</span>
                 </label>{' '}
                 {s.priority === 'high' && <StatusBadge kind="warning" label={s.priorityLabel} />}

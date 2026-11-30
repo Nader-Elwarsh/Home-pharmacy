@@ -20,7 +20,7 @@ export function TextField({ label, hint, value, onChange, ...rest }: TextProps) 
   return (
     <label>
       {label}
-      <input value={value} onChange={(e) => onChange(e.target.value)} {...rest} />
+      <input value={value} onChange={(e) => onChange(e.currentTarget.value)} {...(rest as Record<string, unknown>)} />
       {hint && <span className="muted">{hint}</span>}
     </label>
   );
@@ -34,7 +34,7 @@ export function TextAreaField({ label, hint, value, onChange, maxLength = 1000 }
   return (
     <label>
       {label}
-      <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} maxLength={maxLength} />
+      <textarea value={value} onChange={(e) => onChange(e.currentTarget.value)} rows={3} maxLength={maxLength} />
       {hint && <span className="muted">{hint}</span>}
     </label>
   );
@@ -55,7 +55,7 @@ export function SelectField({ label, hint, value, onChange, options, emptyLabel 
   return (
     <label>
       {label}
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
+      <select value={value} onChange={(e) => onChange(e.currentTarget.value)}>
         {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
         {options.map((o) => (
           <option key={o.value} value={o.value}>

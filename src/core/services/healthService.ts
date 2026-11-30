@@ -188,6 +188,7 @@ export async function listPrescriptions(profileId: string): Promise<RxRow[]> {
       attachmentIds: r.attachmentIds,
       items: rxItems
         .filter((i) => i.prescriptionId === r.id)
+        .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.createdAt.localeCompare(b.createdAt))
         .map((i) => {
           const qty = i.itemId ? totals.get(i.itemId) ?? 0 : undefined;
           const availability = rxAvailability(qty);

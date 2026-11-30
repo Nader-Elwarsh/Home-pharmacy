@@ -53,8 +53,8 @@ export const healthRepository = {
     return db.transaction('rw', db.prescriptions, db.prescriptionItems, async () => {
       const { items, ...head } = d;
       const rx = await addRecord<PrescriptionRecord>(db.prescriptions, hid, { ...head, attachmentIds });
-      for (const item of items) {
-        await addRecord<PrescriptionItemRecord>(db.prescriptionItems, hid, { ...item, prescriptionId: rx.id });
+      for (const [position, item] of items.entries()) {
+        await addRecord<PrescriptionItemRecord>(db.prescriptionItems, hid, { ...item, prescriptionId: rx.id, position });
       }
       return rx.id;
     });

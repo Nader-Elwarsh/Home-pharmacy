@@ -81,7 +81,7 @@ export function CabinetPage() {
           <div className="form">
             <label>
               بحث بالاسم أو الباركود
-              <input value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
             </label>
           </div>
 

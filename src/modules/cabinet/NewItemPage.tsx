@@ -58,7 +58,7 @@ export function NewItemPage() {
 
           <section className="card form">
             <label className="check">
-              <input type="checkbox" checked={withBatch} onChange={(e) => setWithBatch(e.target.checked)} />
+              <input type="checkbox" checked={withBatch} onChange={(e) => setWithBatch(e.currentTarget.checked)} />
               تسجيل الكمية وتاريخ الصلاحية الآن
             </label>
             {withBatch && (

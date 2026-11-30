@@ -15,17 +15,14 @@
   "dependencies": {
     "dexie": "^4.0.10",
     "firebase": "^11.0.2",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "preact": "^11.2.0",
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "@playwright/test": "^1.49.0",
+    "@preact/preset-vite": "^2.10.6",
     "@types/node": "^22.10.0",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
     "eslint": "^9.17.0",
     "fake-indexeddb": "^6.0.0",
     "typescript": "~5.6.3",
