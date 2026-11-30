@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/Button';
 import { PageHeader } from '@/components/PageHeader';
@@ -112,17 +113,24 @@ function Household({ family, reload }: { family: LocalFamily; reload: () => void
         {family.profiles.length === 0 ? (
           <p className="muted">لم تُضف أي أفراد بعد.</p>
         ) : (
-          <ul className="plain-list">
+          <div className="item-list">
             {family.profiles.map((p) => (
-              <li key={p.id}>
-                {p.name}
-                {p.birthDate && <span className="muted"> — وُلد {p.birthDate}</span>}
-              </li>
+              <Link key={p.id} className="member-row" to={`/health/${p.id}`}>
+                <span className="avatar">{p.name.trim().charAt(0)}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b>{p.name}</b>
+                  {p.birthDate && <small className="muted" style={{ display: 'block' }}>تاريخ الميلاد {p.birthDate}</small>}
+                </span>
+                <span className="muted">الملف ←</span>
+              </Link>
             ))}
-          </ul>
+          </div>
         )}
-        <AddProfileForm onDone={reload} />
       </section>
+      <details className="card add-panel">
+        <summary>+ إضافة فرد</summary>
+        <AddProfileForm onDone={reload} />
+      </details>
     </>
   );
 }

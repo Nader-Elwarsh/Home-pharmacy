@@ -1,17 +1,17 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { registerSW } from 'virtual:pwa-register';
+import { render } from 'preact';
+import { HashRouter } from 'react-router-dom';
 import { App } from '@/app/App';
+import { applyTheme, watchSystemTheme } from '@/app/theme';
 import '@/styles/tokens.css';
 import '@/styles/global.css';
 
-registerSW({ immediate: true });
+applyTheme();
+watchSystemTheme();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <App />
-    </BrowserRouter>
-  </StrictMode>,
+// HashRouter: الروابط بتشتغل على أي استضافة (GitHub Pages) ومن غير نت
+render(
+  <HashRouter>
+    <App />
+  </HashRouter>,
+  document.getElementById('root')!,
 );

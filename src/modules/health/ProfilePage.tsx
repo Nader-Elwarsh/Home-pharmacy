@@ -4,7 +4,6 @@ import { AttachmentList } from '@/components/AttachmentView';
 import { Button } from '@/components/Button';
 import { ErrorLine, Loading, SelectField, TextAreaField, TextField } from '@/components/Fields';
 import { FilePicker } from '@/components/FilePicker';
-import { PageHeader } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
 import {
   DISPENSE_STATUSES,
@@ -76,8 +75,9 @@ function VisitsTab({ profileId }: { profileId: string }) {
 
   return (
     <>
-      <form className="form card" onSubmit={submit}>
-        <h2>تسجيل زيارة</h2>
+      <details className="card add-panel">
+<summary>+ تسجيل زيارة</summary>
+<form className="form" onSubmit={submit}>
         <TextField label="التاريخ" type="date" value={form.date} onChange={set('date')} />
         <SelectField
           label="الطبيب أو الجهة (اختياري)"
@@ -91,6 +91,7 @@ function VisitsTab({ profileId }: { profileId: string }) {
         <ErrorLine message={error} />
         <Button type="submit" disabled={busy}>حفظ الزيارة</Button>
       </form>
+</details>
       {state.status === 'ready' && (
         <ul className="plain-list">
           {state.data.visits.map((v) => (
@@ -98,7 +99,7 @@ function VisitsTab({ profileId }: { profileId: string }) {
               <strong>{v.date}</strong> {v.reason}
               {v.contactName && <div className="muted">{v.contactName}</div>}
               {v.notes && <div>{v.notes}</div>}
-              <button type="button" className="btn-link" onClick={async () => { if (window.confirm('أرشفة الزيارة؟')) { await archiveVisit(v.id); reload(); } }}>أرشفة</button>
+              <details className="tuck"><summary aria-label="خيارات">⋯</summary><button type="button" className="btn-link" onClick={async () => { if (window.confirm('أرشفة الزيارة؟')) { await archiveVisit(v.id); reload(); } }}>أرشفة</button></details>
             </li>
           ))}
         </ul>
@@ -130,8 +131,9 @@ function DocsTab({ profileId }: { profileId: string }) {
 
   return (
     <>
-      <form className="form card" onSubmit={submit}>
-        <h2>إضافة مستند</h2>
+      <details className="card add-panel">
+<summary>+ إضافة مستند</summary>
+<form className="form" onSubmit={submit}>
         <SelectField label="النوع" value={form.kind} onChange={set('kind')} options={DOC_KINDS.map((k) => ({ value: k, label: DOC_LABELS[k] }))} />
         <TextField label="اسم المستند" value={form.title} onChange={set('title')} maxLength={120} />
         <TextField label="التاريخ" type="date" value={form.date} onChange={set('date')} />
@@ -149,6 +151,7 @@ function DocsTab({ profileId }: { profileId: string }) {
         <ErrorLine message={error} />
         <Button type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'حفظ المستند'}</Button>
       </form>
+</details>
 
       <div className="form">
         <TextField label="بحث في المستندات" value={query} onChange={setQuery} />
@@ -163,7 +166,7 @@ function DocsTab({ profileId }: { profileId: string }) {
             <div className="muted">{d.date}{d.facility && ` — ${d.facility}`}</div>
             {d.notes && <div>{d.notes}</div>}
             <AttachmentList ids={d.attachmentIds} />
-            <button type="button" className="btn-link" onClick={async () => { if (window.confirm('حذف المستند وملفاته؟')) { await archiveDocument(d.id, d.attachmentIds); reload(); } }}>حذف</button>
+            <details className="tuck"><summary aria-label="خيارات">⋯</summary><button type="button" className="btn-link" onClick={async () => { if (window.confirm('حذف المستند وملفاته؟')) { await archiveDocument(d.id, d.attachmentIds); reload(); } }}>حذف</button></details>
           </section>
         ))}
     </>
@@ -195,8 +198,9 @@ function RxTab({ profileId }: { profileId: string }) {
 
   return (
     <>
-      <form className="form card" onSubmit={submit}>
-        <h2>تسجيل روشتة</h2>
+      <details className="card add-panel">
+<summary>+ تسجيل روشتة</summary>
+<form className="form" onSubmit={submit}>
         <TextField label="تاريخ الروشتة" type="date" value={form.date} onChange={set('date')} />
         <SelectField
           label="الطبيب (اختياري)"
@@ -231,6 +235,7 @@ function RxTab({ profileId }: { profileId: string }) {
         <ErrorLine message={error} />
         <Button type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'حفظ الروشتة'}</Button>
       </form>
+</details>
 
       {state.status === 'ready' &&
         state.data.map((r) => (
@@ -256,7 +261,7 @@ function RxTab({ profileId }: { profileId: string }) {
                 </li>
               ))}
             </ul>
-            <button type="button" className="btn-link" onClick={async () => { if (window.confirm('حذف الروشتة؟')) { await archivePrescription(r.id, r.attachmentIds); reload(); } }}>حذف الروشتة</button>
+            <details className="tuck"><summary aria-label="خيارات">⋯</summary><button type="button" className="btn-link" onClick={async () => { if (window.confirm('حذف الروشتة؟')) { await archivePrescription(r.id, r.attachmentIds); reload(); } }}>حذف الروشتة</button></details>
           </section>
         ))}
     </>
@@ -270,10 +275,16 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHeader title={state.status === 'ready' ? state.data.name : 'ملف الفرد'} />
-      <p>
-        <Link to="/health">← الصحة</Link>
-      </p>
+      <Link to="/family" className="back">→ الأسرة</Link>
+      <section className="card member-row" style={{ borderBottom: 0 }}>
+        <span className="avatar" style={{ width: 56, height: 56, fontSize: '1.4rem' }}>
+          {state.status === 'ready' ? state.data.name.trim().charAt(0) : '…'}
+        </span>
+        <span style={{ flex: 1 }}>
+          <h1>{state.status === 'ready' ? state.data.name : 'ملف الفرد'}</h1>
+          <small className="muted">الملف الصحي الكامل: الزيارات والروشتات والتحاليل والعلاجات</small>
+        </span>
+      </section>
       <div className="tabs" role="group" aria-label="أقسام الملف">
         {TABS.map((t) => (
           <Button key={t.id} variant={tab === t.id ? 'primary' : 'secondary'} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>

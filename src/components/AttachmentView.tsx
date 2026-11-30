@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { loadAttachment, type AttachmentView as View } from '@/core/services/attachmentService';
 
 /** يعرض مرفقًا محليًا (صورة أو PDF). رابط الكائن يُحرَّر عند الإزالة. */
-export function AttachmentThumb({ id, size = 80 }: { id: string; size?: number }) {
+export function AttachmentThumb({ id, size = 80, plain = false }: { id: string; size?: number; plain?: boolean }) {
   const [view, setView] = useState<View | null>(null);
   const [url, setUrl] = useState<string | null>(null);
 
@@ -24,6 +24,7 @@ export function AttachmentThumb({ id, size = 80 }: { id: string; size?: number }
   }, [id]);
 
   if (!view || !url) return <span className="muted">…</span>;
+  if (plain && view.kind !== 'pdf') return <img src={url} alt="" width={size} height={size} className="thumb" />;
   if (view.kind === 'pdf') {
     return (
       <a href={url} target="_blank" rel="noreferrer">

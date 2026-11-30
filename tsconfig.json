@@ -22,7 +22,7 @@
       "react-dom/*": ["./node_modules/preact/compat/*"],
       "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"]
     },
-    "types": ["vite/client", "vite-plugin-pwa/client", "node"]
+    "types": ["vite/client", "vite-plugin-pwa/client", "vite-plugin-pwa/preact", "node"]
   },
   "include": ["src", "e2e", "playwright.config.ts"]
 }

@@ -13,6 +13,7 @@ import { ContactsPage } from '@/modules/contacts/ContactsPage';
 import { ReportPage } from '@/modules/reports/ReportPage';
 import { BackupPage } from '@/modules/backup/BackupPage';
 import { MorePage } from '@/modules/settings/MorePage';
+import { SettingsPage } from '@/modules/settings/SettingsPage';
 import { AppShell } from './AppShell';
 
 function NotFoundPage() {
@@ -37,6 +38,7 @@ export function App() {
         <Route path="backup" element={<BackupPage />} />
         <Route path="family" element={<FamilyPage />} />
         <Route path="more" element={<MorePage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

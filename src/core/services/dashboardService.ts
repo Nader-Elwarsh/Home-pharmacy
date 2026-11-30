@@ -29,6 +29,8 @@ export interface DashboardData {
   appointments: ApptRow[];
   tasks: TaskRow[];
   shoppingPending: number;
+  profileCount: number;
+  activeTreatments: number;
   backupReminder?: string;
 }
 
@@ -47,19 +49,23 @@ export async function loadDashboard(now: Date = new Date()): Promise<DashboardDa
     appointments: [],
     tasks: [],
     shoppingPending: 0,
+    profileCount: 0,
+    activeTreatments: 0,
   };
   if (!household) return base;
 
   const today = todayString(now);
   const weekAhead = addDays(today, 7);
 
-  const [cabinet, doses, appts, tasks, shopping, lastBackup] = await Promise.all([
+  const [cabinet, doses, appts, tasks, shopping, lastBackup, profiles, treatments] = await Promise.all([
     loadCabinet(now),
     loadDoses(undefined, now),
     listAppointments(),
     listTasks(),
     healthRepository.listShopping(household.id),
     appMetaRepository.get(LAST_BACKUP_KEY),
+    familyRepository.listProfiles(household.id),
+    healthRepository.listTreatments(household.id),
   ]);
 
   const items = cabinet?.items ?? [];
@@ -85,6 +91,8 @@ export async function loadDashboard(now: Date = new Date()): Promise<DashboardDa
     appointments: appts.filter((a) => a.status === 'upcoming' && a.date >= today && a.date <= weekAhead),
     tasks: tasks.filter((t) => !t.done && (!t.dueDate || t.dueDate <= weekAhead)),
     shoppingPending: shopping.filter((s) => s.status === 'pending').length,
+    profileCount: profiles.length,
+    activeTreatments: treatments.filter((t) => t.status === 'active').length,
     backupReminder,
   };
 }

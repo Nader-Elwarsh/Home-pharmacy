@@ -78,8 +78,9 @@ function NewTreatment({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form className="form card" onSubmit={submit}>
-      <h2>إضافة علاج</h2>
+    <details className="card add-panel">
+<summary>+ إضافة علاج</summary>
+<form className="form" onSubmit={submit}>
       <p className="muted">أدخل ما وصفه الطبيب كما هو. التطبيق لا يقترح جرعات ولا أوقاتًا، ومواعيد التذكير من إدخالك فقط.</p>
       <SelectField label="الفرد" value={form.profileId} onChange={set('profileId')} emptyLabel="اختر" options={profiles.map((p) => ({ value: p.id, label: p.name }))} />
       <TextField label="اسم العلاج (مثل: علاج التهاب الحلق)" value={form.name} onChange={set('name')} />
@@ -102,6 +103,7 @@ function NewTreatment({ onDone }: { onDone: () => void }) {
       <ErrorLine message={error} />
       <Button type="submit" disabled={busy}>حفظ العلاج</Button>
     </form>
+</details>
   );
 }
 
@@ -118,7 +120,7 @@ export function TreatmentsPage() {
   return (
     <>
       <PageHeader title="العلاجات" subtitle="جرعات اليوم كما سجلتها أنت. لا علاقة لها بكميات الخزانة." />
-      <p><Link to="/health">← الصحة</Link></p>
+      <Link to="/health" className="back">→ الصحة</Link>
 
       <section className="card">
         <h2>جرعات اليوم</h2>
@@ -152,7 +154,7 @@ export function TreatmentsPage() {
             <select aria-label="حالة العلاج" value={t.status} onChange={async (e) => { await setTreatmentStatus(t.id, e.currentTarget.value as TreatmentStatus); reloadAll(); }}>
               {TREATMENT_STATUSES.map((s) => <option key={s} value={s}>{TREATMENT_LABELS[s]}</option>)}
             </select>{' '}
-            <button type="button" className="btn-link" onClick={async () => { if (window.confirm('حذف العلاج؟ سجل الجرعات يبقى محفوظًا.')) { await archiveTreatment(t.id); reloadAll(); } }}>حذف</button>
+            <details className="tuck"><summary aria-label="خيارات">⋯</summary><button type="button" className="btn-link" onClick={async () => { if (window.confirm('حذف العلاج؟ سجل الجرعات يبقى محفوظًا.')) { await archiveTreatment(t.id); reloadAll(); } }}>حذف</button></details>
           </section>
         ))}
     </>

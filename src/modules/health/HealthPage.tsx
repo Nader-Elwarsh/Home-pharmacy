@@ -22,24 +22,23 @@ export function HealthPage() {
         </section>
       )}
       {state.status === 'ready' && (
-        <ul className="plain-list item-list">
-          {state.data.map((p) => (
-            <li key={p.id}>
-              <Link className="item-link" to={`/health/${p.id}`}>
-                <strong>{p.name}</strong>
+        <section className="card">
+          <h2>اختر فردًا لفتح ملفه</h2>
+          <div className="item-list">
+            {state.data.map((p) => (
+              <Link key={p.id} className="member-row" to={`/health/${p.id}`}>
+                <span className="avatar">{p.name.trim().charAt(0)}</span>
+                <b style={{ flex: 1 }}>{p.name}</b>
+                <span className="muted">زيارات · روشتات · تحاليل ←</span>
               </Link>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </div>
+        </section>
       )}
-      <section className="card">
-        <p>
-          <Link to="/treatments">جرعات اليوم والعلاجات</Link>
-        </p>
-        <p>
-          <Link to="/appointments">المواعيد والمهام</Link>
-        </p>
-      </section>
+      <div className="quick">
+        <Link to="/treatments" className="btn btn-secondary btn-link">جرعات اليوم والعلاجات</Link>
+        <Link to="/appointments" className="btn btn-secondary btn-link">المواعيد والمهام</Link>
+      </div>
     </>
   );
 }

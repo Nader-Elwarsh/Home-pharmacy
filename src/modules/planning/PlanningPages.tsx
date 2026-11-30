@@ -41,8 +41,9 @@ function ApptForm({ onDone }: { onDone: () => void }) {
   const set = (k: keyof ApptInput) => (v: string) => setF({ ...f, [k]: v });
   if (state.status !== 'ready') return <Loading />;
   return (
-    <form className="form card" onSubmit={async (e) => { e.preventDefault(); if (await run(() => addAppointment(f))) { setF(EMPTY_APPT); onDone(); } }}>
-      <h2>إضافة موعد</h2>
+    <details className="card add-panel">
+<summary>+ إضافة موعد</summary>
+<form className="form" onSubmit={async (e) => { e.preventDefault(); if (await run(() => addAppointment(f))) { setF(EMPTY_APPT); onDone(); } }}>
       <SelectField label="الفرد" value={f.profileId} onChange={set('profileId')} emptyLabel="اختر" options={state.data.p.map((x) => ({ value: x.id, label: x.name }))} />
       <SelectField label="النوع" value={f.kind} onChange={set('kind')} options={APPT_KINDS.map((k) => ({ value: k, label: APPT_LABELS[k] }))} />
       <TextField label="العنوان" value={f.title} onChange={set('title')} />
@@ -52,6 +53,7 @@ function ApptForm({ onDone }: { onDone: () => void }) {
       <ErrorLine message={error} />
       <Button type="submit" disabled={busy}>حفظ الموعد</Button>
     </form>
+</details>
   );
 }
 
@@ -62,14 +64,16 @@ function TaskForm({ onDone }: { onDone: () => void }) {
   const set = (k: keyof TaskInput) => (v: string) => setF({ ...f, [k]: v });
   if (state.status !== 'ready') return <Loading />;
   return (
-    <form className="form card" onSubmit={async (e) => { e.preventDefault(); if (await run(() => addTask(f))) { setF(EMPTY_TASK); onDone(); } }}>
-      <h2>إضافة مهمة</h2>
+    <details className="card add-panel">
+<summary>+ إضافة مهمة</summary>
+<form className="form" onSubmit={async (e) => { e.preventDefault(); if (await run(() => addTask(f))) { setF(EMPTY_TASK); onDone(); } }}>
       <TextField label="المهمة (مثل: شراء أدوية الشهر)" value={f.title} onChange={set('title')} />
       <SelectField label="لـ (اختياري)" value={f.profileId} onChange={set('profileId')} emptyLabel="الجميع" options={state.data.p.map((x) => ({ value: x.id, label: x.name }))} />
       <TextField label="تاريخ الاستحقاق (اختياري)" type="date" value={f.dueDate} onChange={set('dueDate')} />
       <ErrorLine message={error} />
       <Button type="submit" disabled={busy}>حفظ المهمة</Button>
     </form>
+</details>
   );
 }
 
@@ -79,7 +83,7 @@ export function AppointmentsPage() {
   return (
     <>
       <PageHeader title="المواعيد والمهام" />
-      <p><Link to="/health">← الصحة</Link></p>
+      <Link to="/health" className="back">→ الصحة</Link>
       <ApptForm onDone={appts.reload} />
       <section className="card">
         <h2>المواعيد</h2>
@@ -93,7 +97,7 @@ export function AppointmentsPage() {
                 <div className="chips">
                   {a.status === 'upcoming' && <Button variant="secondary" onClick={async () => { await setAppointmentStatus(a.id, 'done'); appts.reload(); }}>تم</Button>}
                   {a.status === 'upcoming' && <Button variant="secondary" onClick={async () => { await setAppointmentStatus(a.id, 'cancelled'); appts.reload(); }}>إلغاء</Button>}
-                  <Button variant="secondary" onClick={async () => { if (window.confirm('حذف الموعد؟')) { await archiveAppointment(a.id); appts.reload(); } }}>حذف</Button>
+                  <details className="tuck"><summary aria-label="خيارات">⋯</summary><Button variant="secondary" onClick={async () => { if (window.confirm('حذف الموعد؟')) { await archiveAppointment(a.id); appts.reload(); } }}>حذف</Button></details>
                 </div>
               </li>
             ))}
@@ -113,7 +117,7 @@ export function AppointmentsPage() {
                   <span style={t.done ? { textDecoration: 'line-through' } : undefined}>{t.title}</span>
                 </label>
                 <span className="muted">{t.profileName && ` ${t.profileName}`}{t.dueDate && ` — حتى ${t.dueDate}`}</span>{' '}
-                <button type="button" className="btn-link" onClick={async () => { await archiveTask(t.id); tasks.reload(); }}>حذف</button>
+                <details className="tuck"><summary aria-label="خيارات">⋯</summary><button type="button" className="btn-link" onClick={async () => { await archiveTask(t.id); tasks.reload(); }}>حذف</button></details>
               </li>
             ))}
           </ul>
@@ -152,7 +156,7 @@ export function ShoppingPage() {
                 </label>{' '}
                 {s.priority === 'high' && <StatusBadge kind="warning" label={s.priorityLabel} />}
                 <span className="muted">{s.profileName && ` ${s.profileName}`}{s.reason && ` — ${s.reason}`}</span>{' '}
-                <button type="button" className="btn-link" onClick={async () => { await archiveShopping(s.id); list.reload(); }}>حذف</button>
+                <details className="tuck"><summary aria-label="خيارات">⋯</summary><button type="button" className="btn-link" onClick={async () => { await archiveShopping(s.id); list.reload(); }}>حذف</button></details>
               </li>
             ))}
           </ul>

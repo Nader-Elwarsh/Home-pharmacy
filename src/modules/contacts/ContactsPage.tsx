@@ -17,8 +17,9 @@ export function ContactsPage() {
   return (
     <>
       <PageHeader title="دليلي" subtitle="أطباء وعيادات وصيدليات ومعامل تتعامل معها. بياناتك أنت، ولا يوصي بها التطبيق." />
-      <form className="form card" onSubmit={async (e) => { e.preventDefault(); if (await run(() => addContact(f))) { setF(EMPTY_CONTACT); reload(); } }}>
-        <h2>إضافة جهة</h2>
+      <details className="card add-panel">
+<summary>+ إضافة جهة</summary>
+<form className="form" onSubmit={async (e) => { e.preventDefault(); if (await run(() => addContact(f))) { setF(EMPTY_CONTACT); reload(); } }}>
         <SelectField label="النوع" value={f.kind} onChange={set('kind')} options={CONTACT_KINDS.map((k) => ({ value: k, label: CONTACT_LABELS[k] }))} />
         <TextField label="الاسم" value={f.name} onChange={set('name')} />
         {f.kind === 'doctor' && <TextField label="التخصص" value={f.specialty} onChange={set('specialty')} />}
@@ -38,6 +39,7 @@ export function ContactsPage() {
         <ErrorLine message={error} />
         <Button type="submit" disabled={busy}>حفظ</Button>
       </form>
+</details>
 
       {state.status === 'loading' && <Loading />}
       {state.status === 'ready' &&
@@ -58,7 +60,7 @@ export function ContactsPage() {
               {c.whatsappUrl && <a className="btn btn-secondary btn-link" href={c.whatsappUrl} target="_blank" rel="noreferrer">واتساب</a>}
               {c.mapUrl && <a className="btn btn-secondary btn-link" href={c.mapUrl} target="_blank" rel="noreferrer">الخريطة</a>}
               <Button variant="secondary" onClick={async () => { await setFavorite(c.id, !c.favorite); reload(); }}>{c.favorite ? 'إزالة من المفضلة' : 'مفضلة'}</Button>
-              <Button variant="secondary" onClick={async () => { if (window.confirm('حذف الجهة؟')) { await archiveContact(c.id); reload(); } }}>حذف</Button>
+              <details className="tuck"><summary aria-label="خيارات">⋯</summary><Button variant="secondary" onClick={async () => { if (window.confirm('حذف الجهة؟')) { await archiveContact(c.id); reload(); } }}>حذف</Button></details>
             </div>
           </section>
         ))}

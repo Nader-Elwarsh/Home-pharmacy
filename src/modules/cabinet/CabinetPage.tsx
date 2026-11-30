@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PageHeader } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/Button';
 import { matchesQuery, type ItemRow } from '@/core/services/inventoryService';
 import { AttachmentThumb } from '@/components/AttachmentView';
 import { useCabinet } from './useCabinet';
+import { Icon } from '@/components/Icon';
 import { ITEM_STATUS } from './statusLabels';
 
 type Filter = 'all' | 'expiring_soon' | 'expired' | 'empty' | 'low';
@@ -20,19 +20,27 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 function ItemCard({ item }: { item: ItemRow }) {
   const status = ITEM_STATUS[item.status];
+  const kind = item.lowStock && status.kind === 'ok' ? 'warning' : status.kind;
   return (
     <li>
-      <Link className="item-link" to={`/cabinet/${item.id}`}>
-        {item.photoId && <AttachmentThumb id={item.photoId} size={48} />}{' '}
-        <strong>{item.tradeName}</strong>
-        {(item.strength || item.dosageForm) && (
-          <span className="muted"> — {[item.strength, item.dosageForm].filter(Boolean).join(' ')}</span>
-        )}
-        <div>الكمية: {item.qtyText}</div>
-        {item.profileName && <div className="muted">لـ {item.profileName}</div>}
-        {item.nearestExpiryText && <div className="muted">أقرب صلاحية: {item.nearestExpiryText}</div>}
-        <StatusBadge kind={status.kind} label={status.label} />
-        {item.lowStock && <StatusBadge kind="warning" label="كمية قليلة" />}
+      <Link className={`med-card st-${kind}`} to={`/cabinet/${item.id}`}>
+        <div className="bar" />
+        <div className="med-body">
+          <div className="med-thumb">
+            {item.photoId ? <AttachmentThumb id={item.photoId} size={56} plain /> : <Icon n="pill" size={30} />}
+          </div>
+          <div className="med-meta">
+            <b>{item.tradeName}</b>
+            {(item.strength || item.dosageForm) && <small>{[item.strength, item.dosageForm].filter(Boolean).join(' · ')}</small>}
+            {item.profileName && <small>لـ {item.profileName}</small>}
+            <div className="tags">
+              <span className="badge badge-ok">{item.qtyText}</span>
+              {item.nearestExpiryText && <span className="badge badge-info">ينتهي {item.nearestExpiryText}</span>}
+              {status.kind !== 'ok' && <StatusBadge kind={status.kind} label={status.label} />}
+              {item.lowStock && <StatusBadge kind="warning" label="كمية قليلة" />}
+            </div>
+          </div>
+        </div>
       </Link>
     </li>
   );
@@ -52,7 +60,13 @@ export function CabinetPage() {
 
   return (
     <>
-      <PageHeader title="الخزانة" subtitle="الأدوية والمستلزمات الطبية" />
+      <div className="page-header">
+        <div>
+          <h1>الخزانة</h1>
+          <p className="muted">الأدوية والمستلزمات الطبية</p>
+        </div>
+        {state.status === 'ready' && <Link className="btn btn-primary btn-link" to="/cabinet/new">+ دواء</Link>}
+      </div>
 
       {state.status === 'loading' && <StatusBadge kind="info" label="جارٍ التحميل" />}
 
@@ -72,17 +86,14 @@ export function CabinetPage() {
 
       {state.status === 'ready' && (
         <>
-          <p>
-            <Link className="btn btn-primary btn-link" to="/cabinet/new">
-              إضافة دواء
-            </Link>
-          </p>
-
           <div className="form">
-            <label>
-              بحث بالاسم أو الباركود
-              <input value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
-            </label>
+            <input
+              type="search"
+              aria-label="بحث"
+              placeholder="ابحث بالاسم أو المادة الفعالة أو الباركود"
+              value={query}
+              onChange={(e) => setQuery(e.currentTarget.value)}
+            />
           </div>
 
           <div className="chips" role="group" aria-label="تصفية الأدوية">
@@ -93,7 +104,7 @@ export function CabinetPage() {
                 aria-pressed={filter === f.id}
                 onClick={() => setFilter(f.id)}
               >
-                {f.label}
+                {f.label} <small>{f.id === 'all' ? items.length : items.filter((i) => (f.id === 'low' ? i.lowStock : i.status === f.id)).length}</small>
               </Button>
             ))}
           </div>

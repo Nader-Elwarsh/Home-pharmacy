@@ -4,10 +4,12 @@ export interface NavItem {
   icon: string;
 }
 
+// الشريط السفلي (موبايل) والقايمة الجانبية (كمبيوتر)
 export const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'الرئيسية', icon: '🏠' },
-  { to: '/cabinet', label: 'الخزانة', icon: '💊' },
-  { to: '/health', label: 'الصحة', icon: '📋' },
-  { to: '/family', label: 'الأسرة', icon: '👪' },
-  { to: '/more', label: 'المزيد', icon: '⋯' },
+  { to: '/', label: 'الرئيسية', icon: 'home' },
+  { to: '/cabinet', label: 'الخزانة', icon: 'cabinet' },
+  { to: '/family', label: 'الأسرة', icon: 'family' },
+  { to: '/treatments', label: 'العلاجات', icon: 'pill' },
+  { to: '/health', label: 'الصحة', icon: 'health' },
+  { to: '/more', label: 'المزيد', icon: 'more' },
 ];

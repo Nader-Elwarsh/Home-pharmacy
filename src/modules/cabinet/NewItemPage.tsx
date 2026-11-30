@@ -41,7 +41,7 @@ export function NewItemPage() {
     <>
       <PageHeader title="إضافة دواء" />
       <p>
-        <Link to="/cabinet">← العودة إلى الخزانة</Link>
+        <Link to="/cabinet" className="back">→ الخزانة</Link>
       </p>
       {state.status === 'loading' && <Loading />}
       {state.status !== 'loading' && (

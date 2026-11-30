@@ -103,11 +103,12 @@ function PhotosSection({ item, reload }: { item: ItemDetail; reload: () => void 
         {item.photoIds.map((id) => (
           <div key={id}>
             <AttachmentThumb id={id} size={96} />
-            <div>
+            <details className="tuck">
+              <summary aria-label="خيارات الصورة">⋯</summary>
               <button type="button" className="btn-link" onClick={() => void remove(id)}>
                 حذف
               </button>
-            </div>
+            </details>
           </div>
         ))}
       </div>
@@ -179,8 +180,11 @@ function Detail({ item, reload }: { item: ItemDetail; reload: () => void }) {
             <div className="row">
               <Button variant="secondary" onClick={() => setEditing(true)}>تعديل البيانات</Button>
               <Button variant="secondary" onClick={() => void toShopping()}>أضف للمشتريات</Button>
-              <Button variant="secondary" onClick={() => void onArchive()}>أرشفة الصنف</Button>
             </div>
+            <details className="tuck">
+              <summary aria-label="خيارات أخرى">⋯ خيارات أخرى</summary>
+              <Button variant="secondary" onClick={() => void onArchive()}>أرشفة الصنف</Button>
+            </details>
             {note && <StatusBadge kind="ok" label={note} />}
           </>
         )}
@@ -231,10 +235,10 @@ function Detail({ item, reload }: { item: ItemDetail; reload: () => void }) {
         </p>
       </section>
 
-      <section className="card" aria-labelledby="add-batch-title">
-        <h2 id="add-batch-title">إضافة عبوات جديدة (صلاحية مختلفة)</h2>
+      <details className="card add-panel">
+        <summary>+ إضافة عبوات جديدة (صلاحية مختلفة)</summary>
         <AddBatchForm item={item} onDone={reload} />
-      </section>
+      </details>
 
       <section className="card">
         <h2>سجل الحركات</h2>
@@ -273,7 +277,7 @@ export function ItemDetailPage() {
     <>
       <PageHeader title="تفاصيل الدواء" />
       <p>
-        <Link to="/cabinet">← العودة إلى الخزانة</Link>
+        <Link to="/cabinet" className="back">→ الخزانة</Link>
       </p>
       {state.status === 'loading' && <Loading />}
       {state.status === 'error' && <ErrorLine message={state.message} />}
