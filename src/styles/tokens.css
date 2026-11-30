@@ -1,0 +1,62 @@
+/* ألوان صيدلية البيت: نفس تصميم «الورشة الفنية» بألوان طبية (تركواز وأخضر).
+   الوضع يتحدد من data-theme على <html> (يتظبط في index.html قبل أول رسم علشان مفيش «ومضة»). */
+:root {
+  --c-bg: #f3f7f8;
+  --c-surface: #ffffff;
+  --c-sunken: #eef4f5;
+  --c-text: #16262c;
+  --c-muted: #55666d;
+  --c-primary: #0f6b6e;
+  --c-primary-contrast: #ffffff;
+  --c-accent-text: #0b4f5c;
+  --c-border: #dde7ea;
+  --c-header-1: #0b4f5c;
+  --c-header-2: #0f8a7e;
+  --c-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  --c-shadow-strong: 0 4px 14px rgba(0, 0, 0, 0.08);
+
+  --c-ok-bg: #e3f6ea;
+  --c-ok-fg: #18794e;
+  --c-warning-bg: #fff4d6;
+  --c-warning-fg: #8a6116;
+  --c-danger-bg: #fde2e2;
+  --c-danger-fg: #a11111;
+  --c-info-bg: #e0ecff;
+  --c-info-fg: #1d4ed8;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap: 44px;
+  --fs-base: 1rem;
+  --space-1: 0.5rem;
+  --space-2: 0.875rem;
+  --space-3: 1.5rem;
+  --nav-height: 64px;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --c-bg: #0f1417;
+  --c-surface: #1a2125;
+  --c-sunken: #222b30;
+  --c-text: #e7eef0;
+  --c-muted: #9db0b6;
+  --c-primary: #14a394;
+  --c-primary-contrast: #ffffff;
+  --c-accent-text: #5fd3c4;
+  --c-border: #2c383e;
+  --c-header-1: #08262d;
+  --c-header-2: #0b4a45;
+  --c-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --c-shadow-strong: 0 4px 14px rgba(0, 0, 0, 0.4);
+
+  --c-ok-bg: #12382a;
+  --c-ok-fg: #7ee2a8;
+  --c-warning-bg: #3a2c10;
+  --c-warning-fg: #f3d9a4;
+  --c-danger-bg: #3d1717;
+  --c-danger-fg: #ffa3a3;
+  --c-info-bg: #172a4d;
+  --c-info-fg: #a9c6ff;
+  color-scheme: dark;
+}
