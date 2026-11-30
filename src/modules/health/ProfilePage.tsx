@@ -4,6 +4,8 @@ import { AttachmentList } from '@/components/AttachmentView';
 import { Button } from '@/components/Button';
 import { ErrorLine, Loading, SelectField, TextAreaField, TextField } from '@/components/Fields';
 import { FilePicker } from '@/components/FilePicker';
+import { ListSearch } from '@/components/input/ListSearch';
+import { useContactPick } from '@/components/input/usePick';
 import { StatusBadge } from '@/components/StatusBadge';
 import {
   DISPENSE_STATUSES,
@@ -60,10 +62,10 @@ function EventList({ events }: { events: TimelineEvent[] }) {
 
 function VisitsTab({ profileId }: { profileId: string }) {
   const { state, reload } = useLoader(() => loadProfileOverview(profileId), [profileId]);
-  const links = useLoader(async () => loadLinkOptions(), []);
+  const docs = useContactPick(['doctor', 'clinic', 'lab'], 'doctor');
   const [form, setForm] = useState<VisitInput>({ ...EMPTY_VISIT, profileId });
   const { busy, error, run } = useSubmit();
-  const set = (k: keyof VisitInput) => (v: string) => setForm({ ...form, [k]: v });
+  const set = (k: keyof VisitInput) => (v: string) => setForm((p) => ({ ...p, [k]: v }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,13 +81,7 @@ function VisitsTab({ profileId }: { profileId: string }) {
 <summary>+ تسجيل زيارة</summary>
 <form className="form" onSubmit={submit}>
         <TextField label="التاريخ" type="date" value={form.date} onChange={set('date')} />
-        <SelectField
-          label="الطبيب أو الجهة (اختياري)"
-          value={form.contactId}
-          onChange={set('contactId')}
-          emptyLabel="بدون"
-          options={(links.state.status === 'ready' ? links.state.data.contacts : []).map((c) => ({ value: c.id, label: c.label }))}
-        />
+        <ListSearch label="الطبيب أو الجهة (اختياري)" value={form.contactId} options={docs.options} onAdd={docs.onAdd} onChange={set('contactId')} addLabel="إلى دليلي" />
         <TextField label="سبب الزيارة (اختياري)" value={form.reason} onChange={set('reason')} maxLength={200} />
         <TextAreaField label="ملاحظات" value={form.notes} onChange={set('notes')} />
         <ErrorLine message={error} />
@@ -118,7 +114,7 @@ function DocsTab({ profileId }: { profileId: string }) {
   const [form, setForm] = useState<DocInput>({ ...EMPTY_DOC, profileId });
   const [files, setFiles] = useState<File[]>([]);
   const { busy, error, setError, run } = useSubmit();
-  const set = (k: keyof DocInput) => (v: string) => setForm({ ...form, [k]: v });
+  const set = (k: keyof DocInput) => (v: string) => setForm((p) => ({ ...p, [k]: v }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -147,14 +143,14 @@ function DocsTab({ profileId }: { profileId: string }) {
         />
         <TextField label="كلمات مفتاحية (اختياري)" value={form.tags} onChange={set('tags')} />
         <TextAreaField label="ملاحظات" value={form.notes} onChange={set('notes')} />
-        <FilePicker files={files} onChange={setFiles} camera onProblem={setError} />
+        <FilePicker label="صورة المستند أو التحليل" files={files} onChange={setFiles} onProblem={setError} />
         <ErrorLine message={error} />
         <Button type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'حفظ المستند'}</Button>
       </form>
 </details>
 
       <div className="form">
-        <TextField label="بحث في المستندات" value={query} onChange={setQuery} />
+        <TextField label="بحث في المستندات" type="search" id="docs-search" value={query} onChange={setQuery} />
       </div>
       {state.status === 'loading' && <Loading />}
       {state.status === 'empty' && <p className="muted">لا توجد مستندات.</p>}
@@ -179,12 +175,13 @@ function RxTab({ profileId }: { profileId: string }) {
     return r;
   }, [profileId]);
   const links = useLoader(async () => loadLinkOptions(), []);
+  const docs = useContactPick(['doctor', 'clinic'], 'doctor');
   const [form, setForm] = useState<RxInput>({ ...EMPTY_RX, profileId, items: [{ ...EMPTY_RX_ITEM }] });
   const [files, setFiles] = useState<File[]>([]);
   const { busy, error, setError, run } = useSubmit();
-  const set = (k: keyof RxInput) => (v: string) => setForm({ ...form, [k]: v });
+  const set = (k: keyof RxInput) => (v: string) => setForm((p) => ({ ...p, [k]: v }));
   const setItem = (i: number, k: keyof RxInput['items'][number], v: string) =>
-    setForm({ ...form, items: form.items.map((it, j) => (j === i ? { ...it, [k]: v } : it)) });
+    setForm((p) => ({ ...p, items: p.items.map((it, j) => (j === i ? { ...it, [k]: v } : it)) }));
   const itemOptions = (links.state.status === 'ready' ? links.state.data.items : []).map((x) => ({ value: x.id, label: x.label }));
 
   async function submit(e: React.FormEvent) {
@@ -202,13 +199,7 @@ function RxTab({ profileId }: { profileId: string }) {
 <summary>+ تسجيل روشتة</summary>
 <form className="form" onSubmit={submit}>
         <TextField label="تاريخ الروشتة" type="date" value={form.date} onChange={set('date')} />
-        <SelectField
-          label="الطبيب (اختياري)"
-          value={form.contactId}
-          onChange={set('contactId')}
-          emptyLabel="بدون"
-          options={(links.state.status === 'ready' ? links.state.data.contacts : []).map((c) => ({ value: c.id, label: c.label }))}
-        />
+        <ListSearch label="الطبيب (اختياري)" value={form.contactId} options={docs.options} onAdd={docs.onAdd} onChange={set('contactId')} addLabel="إلى دليلي" />
         <TextField label="السبب (اختياري)" value={form.reason} onChange={set('reason')} />
         <h3>الأدوية المكتوبة</h3>
         <p className="muted">انقل ما كتبه الطبيب كما هو. التطبيق لا يقترح أدوية ولا جرعات.</p>
@@ -217,7 +208,7 @@ function RxTab({ profileId }: { profileId: string }) {
             <TextField label="اسم الدواء كما كُتب" value={it.writtenName} onChange={(v) => setItem(i, 'writtenName', v)} />
             <TextField label="تعليمات الطبيب كما كُتبت (اختياري)" value={it.instructions} onChange={(v) => setItem(i, 'instructions', v)} />
             <TextField label="المدة (اختياري)" value={it.duration} onChange={(v) => setItem(i, 'duration', v)} />
-            <SelectField label="ربط بدواء في الخزانة (اختياري)" value={it.itemId} onChange={(v) => setItem(i, 'itemId', v)} emptyLabel="غير مربوط" options={itemOptions} />
+            <ListSearch label="ربط بدواء في الخزانة (اختياري)" value={it.itemId} options={itemOptions} onChange={(v) => setItem(i, 'itemId', v)} placeholder="اكتب اسم الدواء من الخزانة" />
             <SelectField
               label="حالة الصرف"
               value={it.dispenseStatus}
@@ -230,8 +221,7 @@ function RxTab({ profileId }: { profileId: string }) {
           </div>
         ))}
         <Button variant="secondary" onClick={() => setForm({ ...form, items: [...form.items, { ...EMPTY_RX_ITEM }] })}>+ دواء آخر</Button>
-        <h3>صورة الروشتة</h3>
-        <FilePicker files={files} onChange={setFiles} camera onProblem={setError} />
+        <FilePicker label="صورة الروشتة" files={files} onChange={setFiles} onProblem={setError} />
         <ErrorLine message={error} />
         <Button type="submit" disabled={busy}>{busy ? 'جارٍ الحفظ…' : 'حفظ الروشتة'}</Button>
       </form>

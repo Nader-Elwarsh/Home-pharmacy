@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AttachmentThumb } from '@/components/AttachmentView';
 import { Button } from '@/components/Button';
 import { ErrorLine, Loading } from '@/components/Fields';
@@ -52,31 +52,40 @@ function AddBatchForm({ item, onDone }: { item: ItemDetail; onDone: () => void }
   );
 }
 
-function EditItemForm({ item, onDone, onCancel }: { item: ItemDetail; onDone: () => void; onCancel: () => void }) {
+/** تعديل البيانات بالحفظ التلقائي عند ترك الخانة (من غير زرار حفظ) — زي الورشة. */
+function EditItemForm({ item, onDone }: { item: ItemDetail; onDone: () => void }) {
   const { state } = useLoader(
     async () => ({ input: await loadItemInput(item.id), profiles: await listProfileOptions() }),
     [item.id],
   );
   const [value, setValue] = useState<ItemInput | null>(null);
-  const { busy, error, run } = useSubmit();
+  const [saved, setSaved] = useState<string>('');
+  const last = useRef<string>('');
+  const { error, run } = useSubmit();
 
   if (state.status !== 'ready' || !state.data.input) return <Loading />;
   const current = value ?? state.data.input;
+  if (!last.current) last.current = JSON.stringify(state.data.input);
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (await run(() => updateItem(item.id, current))) onDone();
+  async function commit(next?: ItemInput) {
+    const v = next ?? current;
+    const key = JSON.stringify(v);
+    if (key === last.current) return;
+    setSaved('');
+    if (await run(() => updateItem(item.id, v))) {
+      last.current = key;
+      setSaved('تم الحفظ');
+    }
   }
 
   return (
-    <form onSubmit={onSubmit} className="form">
-      <ItemFields value={current} onChange={setValue} profiles={state.data.profiles} />
+    <div className="form">
+      <p className="muted">التعديل يُحفظ تلقائيًا عند الانتقال من الخانة.</p>
+      <ItemFields value={current} onChange={setValue} profiles={state.data.profiles} onCommit={(n) => void commit(n)} />
+      <p className="autosave-note" role="status">{saved}</p>
       <ErrorLine message={error} />
-      <div className="row">
-        <Button type="submit" disabled={busy}>حفظ التعديل</Button>
-        <Button variant="secondary" onClick={onCancel}>إلغاء</Button>
-      </div>
-    </form>
+      <Button variant="secondary" onClick={onDone}>تم</Button>
+    </div>
   );
 }
 
@@ -125,6 +134,12 @@ function PhotosSection({ item, reload }: { item: ItemDetail; reload: () => void 
 
 function Detail({ item, reload }: { item: ItemDetail; reload: () => void }) {
   const navigate = useNavigate();
+  // «اتشرى» من المشتريات بيفتح إضافة عبوة على طول
+  const [params] = useSearchParams();
+  const openAdd = params.get('addBatch') === '1';
+  useEffect(() => {
+    if (openAdd) document.getElementById('add-batch')?.scrollIntoView({ block: 'start' });
+  }, [openAdd]);
   const { state: pState } = useLoader(async () => ({ profiles: await listProfileOptions() }), []);
   const profiles = pState.status === 'ready' ? pState.data.profiles : [];
   const [editing, setEditing] = useState(false);
@@ -162,15 +177,16 @@ function Detail({ item, reload }: { item: ItemDetail; reload: () => void }) {
       <section className="card" aria-labelledby="item-title">
         <h2 id="item-title">{item.tradeName}</h2>
         {editing ? (
-          <EditItemForm item={item} onDone={() => { setEditing(false); reload(); }} onCancel={() => setEditing(false)} />
+          <EditItemForm item={item} onDone={() => { setEditing(false); reload(); }} />
         ) : (
           <>
             <ul className="plain-list">
               {item.profileName && <li>الدواء لـ: {item.profileName}</li>}
               {item.scientificName && <li>الاسم العلمي: {item.scientificName}</li>}
               {item.activeIngredient && <li>المادة الفعالة: {item.activeIngredient}</li>}
-              {item.strength && <li>التركيز: {item.strength}</li>}
+              {item.strength && <li>التركيز: <bdi dir="ltr">{item.strength}</bdi></li>}
               {item.dosageForm && <li>الشكل: {item.dosageForm}</li>}
+              {item.manufacturer && <li>الشركة: {item.manufacturer}</li>}
               <li>العبوة: {item.unitsPerPack} {item.baseUnit}</li>
               {item.lowStockAt !== undefined && <li>تنبيه عند: {item.lowStockAt} {item.baseUnit}</li>}
               {item.barcode && <li>الباركود: {item.barcode}</li>}
@@ -235,7 +251,7 @@ function Detail({ item, reload }: { item: ItemDetail; reload: () => void }) {
         </p>
       </section>
 
-      <details className="card add-panel">
+      <details className="card add-panel" id="add-batch" open={openAdd}>
         <summary>+ إضافة عبوات جديدة (صلاحية مختلفة)</summary>
         <AddBatchForm item={item} onDone={reload} />
       </details>

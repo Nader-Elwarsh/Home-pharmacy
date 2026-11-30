@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/Button';
+import { InTools } from '@/components/input/InTools';
+import { isoLtr } from '@/core/domain/report';
 import { matchesQuery, type ItemRow } from '@/core/services/inventoryService';
 import { AttachmentThumb } from '@/components/AttachmentView';
 import { useCabinet } from './useCabinet';
@@ -31,7 +33,7 @@ function ItemCard({ item }: { item: ItemRow }) {
           </div>
           <div className="med-meta">
             <b>{item.tradeName}</b>
-            {(item.strength || item.dosageForm) && <small>{[item.strength, item.dosageForm].filter(Boolean).join(' · ')}</small>}
+            {(item.strength || item.dosageForm) && <small>{[isoLtr(item.strength), item.dosageForm].filter(Boolean).join(' · ')}</small>}
             {item.profileName && <small>لـ {item.profileName}</small>}
             <div className="tags">
               <span className="badge badge-ok">{item.qtyText}</span>
@@ -87,13 +89,16 @@ export function CabinetPage() {
       {state.status === 'ready' && (
         <>
           <div className="form">
-            <input
-              type="search"
-              aria-label="بحث"
-              placeholder="ابحث بالاسم أو المادة الفعالة أو الباركود"
-              value={query}
-              onChange={(e) => setQuery(e.currentTarget.value)}
-            />
+            <InTools onScan={setQuery} scanTitle="بحث بالباركود">
+              <input
+                type="search"
+                id="cabinet-search"
+                aria-label="بحث"
+                placeholder="ابحث بالاسم أو المادة الفعالة أو الشركة أو الباركود"
+                value={query}
+                onInput={(e) => setQuery(e.currentTarget.value)}
+              />
+            </InTools>
           </div>
 
           <div className="chips" role="group" aria-label="تصفية الأدوية">

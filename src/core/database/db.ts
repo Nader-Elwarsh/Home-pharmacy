@@ -55,6 +55,8 @@ export interface InventoryItemRecord extends BaseRecord {
   activeIngredient?: string;
   strength?: string;
   dosageForm?: string;
+  /** الشركة المصنّعة */
+  manufacturer?: string;
   /** الوحدة الأساسية (قرص، مل...) */
   baseUnit: string;
   /** عدد الوحدات الأساسية في العبوة الواحدة (معامل التحويل) */
@@ -128,6 +130,9 @@ export interface ContactRecord extends BaseRecord {
   delivery: boolean;
   notes?: string;
   favorite: boolean;
+  /** للمستقبل (الدليل المشترك على Firebase): ربط بالملف العام للعيادة/الصيدلية وحالة توثيقه */
+  publicId?: string;
+  verification?: 'unverified' | 'confirmed';
 }
 
 export interface VisitRecord extends BaseRecord {
@@ -240,6 +245,29 @@ export interface ShoppingItemRecord extends BaseRecord {
   status: 'pending' | 'bought';
 }
 
+/**
+ * «دليل الأدوية»: بيانات الدواء الثابتة مربوطة بالباركود (id = الباركود).
+ * محلي دلوقتي؛ source / verification موجودين عشان النقل لدليل مشترك على Firebase بعدين.
+ */
+export interface CatalogRecord extends BaseRecord {
+  barcode: string;
+  tradeName: string;
+  activeIngredient?: string;
+  strength?: string;
+  dosageForm?: string;
+  manufacturer?: string;
+  baseUnit: string;
+  unitsPerPack: number;
+  source: 'local' | 'shared';
+  verification: 'unverified' | 'confirmed';
+}
+
+/** خيار أضافه المستخدم لقايمة اختيار (الشكل الدوائي، الوحدة، الشركة، مكان التخزين). */
+export interface PickListRecord extends BaseRecord {
+  kind: 'dosageForm' | 'baseUnit' | 'manufacturer' | 'location';
+  value: string;
+}
+
 export class HomePharmacyDB extends Dexie {
   appMeta!: Table<AppMetaRecord, string>;
   households!: Table<HouseholdRecord, string>;
@@ -259,6 +287,8 @@ export class HomePharmacyDB extends Dexie {
   appointments!: Table<AppointmentRecord, string>;
   careTasks!: Table<CareTaskRecord, string>;
   shoppingItems!: Table<ShoppingItemRecord, string>;
+  catalog!: Table<CatalogRecord, string>;
+  pickLists!: Table<PickListRecord, string>;
 
   constructor(name: string = DB_NAME) {
     super(name);
@@ -298,6 +328,29 @@ export class HomePharmacyDB extends Dexie {
       appointments: 'id, householdId, profileId, date',
       careTasks: 'id, householdId, status, dueDate',
       shoppingItems: 'id, householdId, status',
+    });
+    // 0.6.0: دليل الأدوية (بالباركود) وخيارات قوايم الاختيار
+    this.version(5).stores({
+      appMeta: 'key',
+      households: 'id',
+      profiles: 'id, householdId, createdAt',
+      inventoryItems: 'id, householdId, barcode, createdAt',
+      batches: 'id, householdId, itemId, expiryDate',
+      stockTransactions: 'id, householdId, batchId, itemId, &opId, at',
+      attachments: 'id, householdId, ownerId',
+      contacts: 'id, householdId, kind',
+      visits: 'id, householdId, profileId, date',
+      documents: 'id, householdId, profileId, date, kind',
+      prescriptions: 'id, householdId, profileId, date',
+      prescriptionItems: 'id, householdId, prescriptionId, itemId',
+      treatments: 'id, householdId, profileId, status',
+      treatmentItems: 'id, householdId, treatmentId',
+      doseLogs: 'id, householdId, date, &slotKey',
+      appointments: 'id, householdId, profileId, date',
+      careTasks: 'id, householdId, status, dueDate',
+      shoppingItems: 'id, householdId, status, itemId',
+      catalog: 'id, householdId, &barcode',
+      pickLists: 'id, householdId, kind',
     });
   }
 }

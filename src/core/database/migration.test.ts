@@ -106,4 +106,44 @@ describe('ترحيل قاعدة البيانات', () => {
     upgraded.close();
     await Dexie.delete(name);
   });
+
+  it('الترقية من النسخة 4 تحفظ الأدوية والمشتريات وتضيف دليل الأدوية وقوايم الاختيار (0.6.0)', async () => {
+    const name = 'migration-v4-to-v5';
+    await Dexie.delete(name);
+    const v4 = new Dexie(name);
+    v4.version(4).stores({
+      appMeta: 'key',
+      households: 'id',
+      profiles: 'id, householdId, createdAt',
+      inventoryItems: 'id, householdId, barcode, createdAt',
+      batches: 'id, householdId, itemId, expiryDate',
+      stockTransactions: 'id, householdId, batchId, itemId, &opId, at',
+      attachments: 'id, householdId, ownerId',
+      contacts: 'id, householdId, kind',
+      visits: 'id, householdId, profileId, date',
+      documents: 'id, householdId, profileId, date, kind',
+      prescriptions: 'id, householdId, profileId, date',
+      prescriptionItems: 'id, householdId, prescriptionId, itemId',
+      treatments: 'id, householdId, profileId, status',
+      treatmentItems: 'id, householdId, treatmentId',
+      doseLogs: 'id, householdId, date, &slotKey',
+      appointments: 'id, householdId, profileId, date',
+      careTasks: 'id, householdId, status, dueDate',
+      shoppingItems: 'id, householdId, status',
+    });
+    await v4.open();
+    const t = '2026-01-01T00:00:00.000Z';
+    await v4.table('inventoryItems').put({ id: 'i1', householdId: 'h1', tradeName: 'بنادول', baseUnit: 'قرص', unitsPerPack: 24, barcode: '6221234567890', schemaVersion: 1, createdAt: t, updatedAt: t });
+    await v4.table('shoppingItems').put({ id: 's1', householdId: 'h1', name: 'بنادول', priority: 'normal', status: 'pending', itemId: 'i1', schemaVersion: 1, createdAt: t, updatedAt: t });
+    v4.close();
+
+    const db5 = new HomePharmacyDB(name);
+    await db5.open();
+    expect((await db5.inventoryItems.get('i1'))?.tradeName).toBe('بنادول');
+    expect(await db5.shoppingItems.where('itemId').equals('i1').count()).toBe(1);
+    expect(await db5.catalog.count()).toBe(0);
+    expect(await db5.pickLists.count()).toBe(0);
+    db5.close();
+    await Dexie.delete(name);
+  });
 });

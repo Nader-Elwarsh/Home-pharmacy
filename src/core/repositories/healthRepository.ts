@@ -31,6 +31,9 @@ export const healthRepository = {
   addContact: (hid: string, d: ContactData) =>
     addRecord<ContactRecord>(db.contacts, hid, { ...d, favorite: false }),
   setFavorite: (id: string, favorite: boolean) => patchRecord(db.contacts, id, { favorite }),
+  getContact: (id: string) => db.contacts.get(id),
+  updateContact: (id: string, d: ContactData) => patchRecord(db.contacts, id, d),
+  setContactMap: (id: string, mapUrl: string | undefined) => patchRecord(db.contacts, id, { mapUrl }),
   archiveContact: (id: string) => archiveRecord(db.contacts, id),
 
   // ===== الزيارات =====
@@ -144,6 +147,13 @@ export const healthRepository = {
 
   // ===== المشتريات =====
   listShopping: (hid: string) => listActive(db.shoppingItems, hid),
+  /** كل سطور المشتريات حتى المحذوفة (لمعرفة النواقص اللي اتضافت قبل كده). */
+  listShoppingAll: (hid: string) => db.shoppingItems.where('householdId').equals(hid).toArray(),
+  /** سطور بتتضاف لوحدها من الخزانة (النواقص). */
+  addShoppingMany: (hid: string, rows: Array<{ data: ShoppingData; itemId: string }>) =>
+    db.transaction('rw', db.shoppingItems, async () => {
+      for (const r of rows) await addRecord<ShoppingItemRecord>(db.shoppingItems, hid, { ...r.data, itemId: r.itemId, status: 'pending' });
+    }),
   addShopping: (hid: string, d: ShoppingData, itemId?: string) =>
     addRecord<ShoppingItemRecord>(db.shoppingItems, hid, { ...d, ...(itemId ? { itemId } : {}), status: 'pending' }),
   setShoppingBought: (id: string, bought: boolean) =>

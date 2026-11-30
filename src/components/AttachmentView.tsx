@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Icon } from './Icon';
 import { loadAttachment, type AttachmentView as View } from '@/core/services/attachmentService';
 
 /** يعرض مرفقًا محليًا (صورة أو PDF). رابط الكائن يُحرَّر عند الإزالة. */
@@ -28,7 +29,7 @@ export function AttachmentThumb({ id, size = 80, plain = false }: { id: string; 
   if (view.kind === 'pdf') {
     return (
       <a href={url} target="_blank" rel="noreferrer">
-        📄 {view.name}
+        <Icon n="report" size={18} /> {view.name}
       </a>
     );
   }

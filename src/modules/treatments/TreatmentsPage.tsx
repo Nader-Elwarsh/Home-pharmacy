@@ -63,7 +63,7 @@ function NewTreatment({ onDone }: { onDone: () => void }) {
   const { state } = useLoader(async () => ({ profiles: await listProfileOptions(), links: await loadLinkOptions() }), []);
   const [form, setForm] = useState<TreatmentInput>(base);
   const { busy, error, run } = useSubmit();
-  const set = (k: keyof TreatmentInput) => (v: string) => setForm({ ...form, [k]: v });
+  const set = (k: keyof TreatmentInput) => (v: string) => setForm((p) => ({ ...p, [k]: v }));
   const setItem = (i: number, k: keyof TreatmentInput['items'][number], v: string) =>
     setForm({ ...form, items: form.items.map((it, j) => (j === i ? { ...it, [k]: v } : it)) });
   if (state.status !== 'ready') return <Loading />;
@@ -85,7 +85,7 @@ function NewTreatment({ onDone }: { onDone: () => void }) {
       <SelectField label="الفرد" value={form.profileId} onChange={set('profileId')} emptyLabel="اختر" options={profiles.map((p) => ({ value: p.id, label: p.name }))} />
       <TextField label="اسم العلاج (مثل: علاج التهاب الحلق)" value={form.name} onChange={set('name')} />
       <TextField label="تاريخ البداية" type="date" value={form.startDate} onChange={set('startDate')} />
-      <TextField label="تاريخ النهاية (اختياري)" type="date" value={form.endDate} onChange={set('endDate')} />
+      <TextField label="تاريخ النهاية (اختياري)" type="date" clearable value={form.endDate} onChange={set('endDate')} />
       <SelectField label="مرتبط بروشتة (اختياري)" value={form.prescriptionId} onChange={set('prescriptionId')} emptyLabel="بدون" options={links.prescriptions.map((p) => ({ value: p.id, label: p.label }))} />
       {form.items.map((it, i) => (
         <div key={i} className="form card">

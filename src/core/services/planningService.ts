@@ -6,11 +6,14 @@ import {
   validateShopping,
   validateTask,
   type ApptInput,
+  type ApptKind,
   type Priority,
   type ShoppingInput,
   type TaskInput,
 } from '../domain/healthRules';
+import { shortagesToAdd } from '../domain/shortages';
 import { familyRepository } from '../repositories/familyRepository';
+import { loadCabinet } from './inventoryService';
 import { healthRepository } from '../repositories/healthRepository';
 import { nameMap, requireHousehold } from './common';
 
@@ -23,6 +26,8 @@ export interface ApptRow {
   profileName: string;
   status: 'upcoming' | 'done' | 'cancelled';
   notes?: string;
+  contactName?: string;
+  kind: ApptKind;
 }
 export interface TaskRow {
   id: string;
@@ -40,6 +45,8 @@ export interface ShoppingRow {
   priorityLabel: string;
   reason?: string;
   bought: boolean;
+  /** دواء الخزانة المرتبط (لو السطر جاي من الخزانة) */
+  itemId?: string;
 }
 
 async function ctx() {
@@ -59,7 +66,8 @@ export const archiveAppointment = healthRepository.archiveAppointment;
 
 export async function listAppointments(): Promise<ApptRow[]> {
   const { h, names } = await ctx();
-  const rows = await healthRepository.listAppointments(h.id);
+  const [rows, contacts] = await Promise.all([healthRepository.listAppointments(h.id), healthRepository.listContacts(h.id)]);
+  const cNames = nameMap(contacts);
   return rows
     .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''))
     .map((a) => ({
@@ -71,6 +79,8 @@ export async function listAppointments(): Promise<ApptRow[]> {
       profileName: names.get(a.profileId) ?? '',
       status: a.status,
       notes: a.notes,
+      contactName: a.contactId ? cNames.get(a.contactId) : undefined,
+      kind: a.kind,
     }));
 }
 
@@ -120,5 +130,27 @@ export async function listShopping(): Promise<ShoppingRow[]> {
       priorityLabel: PRIORITY_LABELS[s.priority],
       reason: s.reason,
       bought: s.status === 'bought',
+      itemId: s.itemId,
     }));
+}
+
+/**
+ * النواقص من الخزانة (نفد / كمية قليلة) بتتضاف للمشتريات لوحدها.
+ * بيرجّع عدد السطور اللي اتضافت.
+ */
+export async function syncShortages(now: Date = new Date()): Promise<number> {
+  const h = await familyRepository.getHousehold();
+  if (!h) return 0;
+  const [cabinet, all] = await Promise.all([loadCabinet(now), healthRepository.listShoppingAll(h.id)]);
+  if (!cabinet) return 0;
+  const add = shortagesToAdd(
+    cabinet.items.map((i) => ({ id: i.id, name: i.tradeName, profileId: i.profileId, empty: i.status === 'empty', low: i.lowStock, lastStockInAt: i.lastStockInAt })),
+    all.map((s) => ({ itemId: s.itemId, createdAt: s.createdAt })),
+  );
+  if (!add.length) return 0;
+  await healthRepository.addShoppingMany(
+    h.id,
+    add.map((a) => ({ itemId: a.itemId, data: { name: a.name, profileId: a.profileId, priority: a.reason === 'نفد' ? 'high' : 'normal', reason: a.reason } })),
+  );
+  return add.length;
 }

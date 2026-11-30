@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/Button';
+import { TextField } from '@/components/Fields';
 import { PageHeader } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
 import {
@@ -81,14 +82,8 @@ function AddProfileForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={onSubmit} className="form">
-      <label>
-        الاسم
-        <input value={name} onChange={(e) => setName(e.currentTarget.value)} maxLength={80} />
-      </label>
-      <label>
-        تاريخ الميلاد (اختياري)
-        <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.currentTarget.value)} />
-      </label>
+      <TextField label="الاسم" value={name} onChange={setName} maxLength={80} />
+      <TextField label="تاريخ الميلاد (اختياري)" type="date" clearable value={birthDate} onChange={setBirthDate} />
       <Button type="submit" disabled={busy}>
         {busy ? 'جارٍ الإضافة…' : 'إضافة فرد'}
       </Button>

@@ -1,6 +1,11 @@
 import { PACK_STATE_LABELS, type PackState } from './inventoryTypes';
 import type { ExpiryStatus } from './stock';
 
+/** نص فيه حروف إنجليزية (زي 500 mg) جوه جملة عربي: نعزله عشان مايتقلبش لـ «mg 500». */
+export function isoLtr(s: string | undefined): string | undefined {
+  return s && /[A-Za-z]/.test(s) ? `\u2066${s}\u2069` : s;
+}
+
 export interface ReportRow {
   itemId: string;
   name: string;
@@ -67,7 +72,7 @@ export function reportToText(
   ];
   if (rows.length === 0) lines.push('لا توجد أدوية مطابقة.');
   rows.forEach((r, i) => {
-    const head = [r.name, r.strength, r.dosageForm].filter(Boolean).join(' ');
+    const head = [r.name, isoLtr(r.strength), r.dosageForm].filter(Boolean).join(' ');
     const parts = [`الكمية: ${r.qtyText}`, PACK_STATE_LABELS[r.packState], `الصلاحية: ${r.expiryText} (${EXPIRY_STATUS_TEXT[r.expiryStatus]})`];
     if (r.activeIngredient) parts.unshift(`المادة الفعالة: ${r.activeIngredient}`);
     if (options.includeBatchNo && r.batchNo) parts.push(`تشغيلة: ${r.batchNo}`);
